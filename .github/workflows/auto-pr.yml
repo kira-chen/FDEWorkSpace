@@ -25,6 +25,7 @@ jobs:
 
       - name: 自动创建 Pull Request
         if: steps.existing.outputs.exists == 'false'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -39,3 +40,17 @@ jobs:
             --head "$HEAD_BRANCH" \
             --title "$title" \
             --body "This pull request was created automatically after pushing `$HEAD_BRANCH`. CI checks will run before merge."
+
+      - name: 校验 Pull Request 已存在
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          count=$(gh pr list --repo "$GH_REPO" --head "$HEAD_BRANCH" --base main --state open --json number --jq 'length')
+          if [ "$count" -eq 0 ]; then
+            echo "未找到开放 PR。请在仓库 Settings → Actions → General 中允许 GitHub Actions 创建 Pull Request。"
+            exit 1
+          fi
+          echo "已存在开放 PR，自动创建完成。"
