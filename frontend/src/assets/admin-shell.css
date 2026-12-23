@@ -1,0 +1,144 @@
+/* =============================================================================
+ * 外框 + 深色侧栏 + 通用全局类（参照 iWorker assets/admin-shell.css、AdminRail.vue）
+ * 侧栏规格：项高 36、左右 13、圆角 8、14px；hover 灰；选中 = 灰底 + 左侧白色竖条（top/bottom 5px、3px 宽）
+ * 颜色一律走 tokens.css。
+ * ========================================================================== */
+
+/* ---- 外框 ---- */
+.app-layout { height: 100%; }
+.app-main { padding: var(--space-6); overflow: auto; }
+
+/* ---- 侧栏 ---- */
+.app-aside {
+  display: flex;
+  flex-direction: column;
+  background: var(--c-aside);
+  border-right: 1px solid var(--c-aside-edge);
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 54px;
+  flex: 0 0 54px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--c-aside-line);
+  color: var(--c-aside-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.app-brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-md);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.app-brand-name { font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: 1.2; }
+.app-brand-sub { margin-top: 2px; color: var(--c-aside-title); font-size: 11px; line-height: 1.2; }
+.app-nav-title {
+  padding: 11px 18px 5px;
+  color: var(--c-aside-title);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+.app-aside .el-menu {
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--c-aside-text);
+  --el-menu-hover-text-color: var(--c-aside-text-strong);
+  --el-menu-active-color: var(--c-aside-text-strong);
+  --el-menu-hover-bg-color: var(--c-aside-hover);
+  --el-menu-item-height: 36px;
+  --el-menu-item-font-size: var(--fs-base);
+  padding: 0 5px;
+  border-right: none;
+  background: transparent;
+}
+.app-aside .el-menu-item {
+  position: relative;
+  height: 36px;
+  line-height: 36px;
+  margin-bottom: 2px;
+  padding: 0 13px !important;
+  border-radius: 8px;
+  color: var(--c-aside-text);
+}
+.app-aside .el-menu-item .el-icon {
+  width: 18px;
+  margin-right: 11px;
+  font-size: 16px;
+  color: var(--c-aside-icon);
+}
+.app-aside .el-menu-item:hover {
+  background: var(--c-aside-hover);
+  color: var(--c-aside-text-strong);
+}
+.app-aside .el-menu-item.is-active {
+  background: var(--c-aside-active);
+  color: var(--c-aside-text-strong);
+  font-weight: var(--fw-semibold);
+}
+.app-aside .el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--c-aside-indicator);
+}
+.app-aside .el-menu-item:hover .el-icon,
+.app-aside .el-menu-item.is-active .el-icon { color: var(--c-aside-text-strong); }
+.app-aside-foot {
+  margin-top: auto;
+  padding: var(--space-4) 18px;
+  border-top: 1px solid var(--c-aside-line);
+  color: var(--c-aside-title);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ---- 通用全局类（原 App.vue :global） ---- */
+.page-card {
+  width: 100%;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: 22px; }
+.page-title { margin: 0; color: var(--c-text-strong); font-size: 20px; font-weight: var(--fw-semibold); line-height: 28px; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.link { color: var(--c-accent); cursor: pointer; text-decoration: none; }
+.link:hover { color: var(--c-accent-hover); text-decoration: underline; }
+.muted, .removed { color: var(--c-text-muted); }
+.pre { white-space: pre-wrap; word-break: break-word; }
+.drawer-foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.el-form .el-date-editor,
+.el-form .el-cascader { width: 100% !important; }
+.el-table--border { border-color: var(--border-soft); border-radius: var(--radius-md); overflow: hidden; }
+.el-table th.el-table__cell { color: var(--c-text-muted); background: var(--bg-sunken); }
+.el-table td.el-table__cell, .el-table th.el-table__cell { border-bottom-color: var(--border-soft); }
+
+/* 所有编辑抽屉使用同一宽度，窄屏时回落为全宽 */
+.el-drawer { width: 960px !important; }
+
+/* ---- 窄屏：侧栏收成图标轨 ---- */
+@media (max-width: 760px) {
+  .app-aside { width: 68px !important; }
+  .app-brand { justify-content: center; padding: 0; }
+  .app-brand-text, .app-nav-title, .app-aside-foot { display: none; }
+  .app-aside .el-menu-item { justify-content: center; }
+  .app-aside .el-menu-item .el-icon { margin-right: 0; }
+  .app-main { padding: var(--space-4); }
+  .page-card { padding: var(--space-4); }
+  .el-drawer { width: 100% !important; }
+}

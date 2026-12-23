@@ -1,0 +1,73 @@
+/* =============================================================================
+ * 列表页骨架（参照 iWorker assets/list-page.css + admin-shell.css 表格/分页段）
+ *   .list-page      根容器（与 .page-card 同挂），纵向 flex：页头 → 工具栏 → 表格 → 分页
+ *   ListToolbar     左：搜索 .lt-search 300px → 筛选 .lt-filter 200px；右：主操作 .lt-create 等宽
+ *   ListPagination  右对齐，每页 10 条（前端分页）
+ * 表格：表头中性灰、表头不折行；定类型列挂 .col-nowrap。
+ * ========================================================================== */
+
+.list-page { display: flex; flex-direction: column; gap: var(--space-4); }
+.list-page > .page-head { margin-bottom: var(--space-1); }
+.page-card.list-page { max-width: none; padding: 0; border: none; border-radius: 0; box-shadow: none; background: transparent; }
+
+.list-toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.list-toolbar-right { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; margin-left: auto; }
+.lt-search { width: 300px; }
+.lt-filter { width: 200px; }
+.lt-create { min-width: 132px; white-space: nowrap; }
+
+/* 列表页沿用 iWorker 的轻量表格，不使用传统后台的密集网格线 */
+.lt-create.el-button--primary {
+  --el-button-bg-color: #141619;
+  --el-button-border-color: #141619;
+  --el-button-hover-bg-color: #2a2d31;
+  --el-button-hover-border-color: #2a2d31;
+  --el-button-active-bg-color: #0a0b0d;
+  --el-button-active-border-color: #0a0b0d;
+  --el-button-text-color: #ffffff;
+  --el-button-hover-text-color: #ffffff;
+}
+
+.list-page .el-table {
+  --el-table-header-bg-color: var(--bg-table-head);
+  --el-table-header-text-color: var(--c-table-head);
+  --el-table-row-hover-bg-color: var(--bg-table-row-hover);
+  --el-table-border-color: var(--border-table);
+  --el-table-current-row-bg-color: var(--bg-table-row-hover);
+  border: none;
+  background: transparent;
+}
+.list-page .el-table::before,
+.list-page .el-table--border::after,
+.list-page .el-table--border .el-table__inner-wrapper::after { display: none; }
+.list-page .el-table--border { border: none; }
+.list-page .el-table th.el-table__cell {
+  height: 48px;
+  color: var(--c-table-head);
+  background: var(--bg-table-head);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.list-page .el-table th.el-table__cell:first-child { border-radius: 10px 0 0 0; }
+.list-page .el-table th.el-table__cell:last-child { border-radius: 0 10px 0 0; }
+.list-page .el-table td.el-table__cell { height: 64px; background: var(--bg-surface); }
+.list-page .el-table td.el-table__cell,
+.list-page .el-table th.el-table__cell { border-bottom: 1px solid var(--border-table); border-right: none; }
+.list-page .el-table td.el-table__cell { border-bottom: 1px solid var(--border-table); border-right: none; }
+.list-page .el-table .el-table__row:hover > td.el-table__cell { background: var(--bg-table-row-hover); }
+.list-page .el-table .cell { color: var(--c-text); }
+.list-page .el-table .link { font-weight: var(--fw-medium); }
+.list-page .el-table .el-button.is-link { font-size: var(--fs-base); }
+.list-page .el-table .el-button--danger.is-link { color: var(--c-danger); }
+/* 表头一律单行 */
+.list-page .el-table th.el-table__cell > .cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 操作列、定类型字段（时间 / 数字 / 状态）单行 */
+.list-page .el-table .el-table-fixed-column--right > .cell,
+.list-page .el-table .col-nowrap > .cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.list-pager { display: flex; justify-content: flex-end; }
+
+@media (max-width: 640px) {
+  .list-toolbar-right { margin-left: 0; }
+  .lt-search, .lt-filter { width: 100%; }
+}
