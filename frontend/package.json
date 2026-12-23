@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check": "node ../scripts/check-repo.mjs",
+    "test": "npm run check",
     "preview": "vite preview",
     "proxy": "node ../server/modelProxy.js"
   },
