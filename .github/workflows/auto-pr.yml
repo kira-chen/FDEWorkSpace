@@ -1,0 +1,41 @@
+name: 自动创建 Pull Request
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-pr:
+    name: 创建到 main 的 PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查是否已有 Pull Request
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          count=$(gh pr list --repo "$GH_REPO" --head "$HEAD_BRANCH" --base main --state open --json number --jq 'length')
+          echo "exists=$([[ "$count" -gt 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: 自动创建 Pull Request
+        if: steps.existing.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+          COMMIT_TITLE: ${{ github.event.head_commit.message }}
+        run: |
+          title=$(printf '%s' "$COMMIT_TITLE" | sed -n '1p' | cut -c1-120)
+          [ -n "$title" ] || title="Update $HEAD_BRANCH"
+          gh pr create \
+            --repo "$GH_REPO" \
+            --base main \
+            --head "$HEAD_BRANCH" \
+            --title "$title" \
+            --body "This pull request was created automatically after pushing `$HEAD_BRANCH`. CI checks will run before merge."
