@@ -1,0 +1,91 @@
+:root {
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-base: 1.6;
+  --lh-tight: 1.3;
+  --accent: #059669;
+  --bg-app: #f7f7f5;
+  --bg-sunken: #f1f1ef;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(55, 53, 47, 0.06);
+  --bg-active: rgba(55, 53, 47, 0.09);
+  --bg-selected: rgba(16, 185, 129, 0.1);
+  --c-text-strong: #37352f;
+  --c-text: #37352f;
+  --c-text-muted: #787774;
+  --c-text-faint: #9b9a97;
+  --border-base: rgba(55, 53, 47, 0.12);
+  --border-soft: rgba(55, 53, 47, 0.07);
+  --border-strong: rgba(55, 53, 47, 0.2);
+  --c-accent: var(--accent);
+  --c-accent-hover: #047857;
+  --c-accent-soft: rgba(16, 185, 129, 0.14);
+  --c-accent-fill: #ecfdf5;
+  --c-success: #047857;
+  --c-warning: #b7791f;
+  --c-danger: #dc4a4a;
+  --c-danger-soft: rgba(220, 74, 74, 0.1);
+  --c-info: var(--c-text-muted);
+  --shadow-sm: 0 1px 2px rgba(15, 15, 15, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 15, 15, 0.1);
+  --c-primary: var(--c-accent);
+  --c-text-2: var(--c-text-muted);
+  --c-text-3: var(--c-text-faint);
+  --c-border: var(--border-base);
+  --c-bg: var(--bg-app);
+  --c-bg-card: var(--bg-surface);
+  --c-on-accent: #ffffff;
+  --bg-list-primary: #141619; /* 列表页「新建 X」主按钮近黑底（iWorker 口径） */
+  /* 深色侧栏（iWorker AdminRail 口径） */
+  --c-aside: #292928;
+  --c-aside-edge: #363634;
+  --c-aside-line: #41413f;
+  --c-aside-text: #bebebc;
+  --c-aside-text-strong: #ffffff;
+  --c-aside-icon: #c7c7c5;
+  --c-aside-title: #777775;
+  --c-aside-hover: #393938;
+  --c-aside-active: #5d5d5b;
+  --c-aside-indicator: #ffffff;
+  /* 列表表格（iWorker 中性灰口径） */
+  --bg-table-head: #f7f7f7;
+  --c-table-head: #8d8d8d;
+  --bg-table-row-hover: #f7f8f9;
+  --border-table: #ebedf0;
+  --c-exec-human: #b7791f;
+  --c-exec-agent: var(--c-accent);
+  --c-exec-system: #047857;
+  --sp-1: var(--space-1);
+  --sp-2: var(--space-2);
+  --sp-3: var(--space-3);
+  --sp-4: var(--space-4);
+  --sp-5: var(--space-6);
+  --radius: var(--radius-md);
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; padding: 0; }
+body { color: var(--c-text); background: var(--bg-app); font-family: var(--font-sans); font-size: var(--fs-base); line-height: var(--lh-base); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+h1, h2, h3, h4 { color: var(--c-text-strong); line-height: var(--lh-tight); }
