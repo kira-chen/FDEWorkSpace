@@ -29,7 +29,7 @@
 - 只用上表技术栈，不新增技术栈 / 语言 / 运行时；确需新增先停下征得负责人同意。普通 npm 库可用，但优先用 Element Plus 自带能力。
 - **不引入后端**：不写服务端代码、数据库、部署编排、Docker。
   - **例外（2026-12-20 负责人拍板）**：成效分析模块调用的讯飞模型网关不支持浏览器跨域，前端 fetch 直接调用会被 CORS 拦截（curl 直连可通，浏览器不行）。负责人同意加一个**最小本地转发层**：`server/modelProxy.js`，Node 原生 `http` 写的几十行代码，只做「接前端请求 → 原样转发给模型网关 → 原样传回响应」，不连数据库、不鉴权、不记日志；真实 API Key 从前端挪到这里，前端不再直接持有 Key。与 `npm run dev` 分开的独立进程，不扩展为通用后端，不再新增其他服务端能力。启动：`cd frontend && npm run proxy`（监听 5290，与前端 5199 分开，需要用成效分析真实调用模型时手动单独起）。
-- **GitHub 协作**：`main` 只通过 Pull Request 合并。开发分支完成后先在 `frontend` 执行 `npm ci`、`npm run check` 和 `npm run build`，再推送分支并等待 GitHub Actions 通过。禁止提交 `node_modules`、`dist`、本地环境文件和任何 API Key。合并规则由 GitHub 仓库的 branch protection 控制。
+- **GitHub 协作（参照 iWorker-Frontend）**：改动经 Pull Request 进 `main`，不直推。日常四步：①`git switch -c <类型>/<简述>` 开临时分支；②本地先在 `frontend` 执行 `npm ci`、`npm run check`、`npm run build` 自测过，再 `git push -u origin <分支名>`；③GitHub 开 PR，点 **Enable auto-merge**；④走开——CI（`.github/workflows/ci.yml`）绿则自动合并、分支自动删除，CI 红则停住等修。分支只是 PR 的临时载体，合并即焚，云端不做长期分支版本管理。main 分支保护规则（Settings → Branches）：勾选「Require a pull request before merging」+「Require status checks to pass before merging」（选中 `前端构建`）；Settings → General 勾选「Automatically delete head branches」。紧急修复或纯文档改动经负责人同意可直推 main。禁止提交 `node_modules`、`dist`、本地环境文件和任何 API Key。详见 `docs/GitHub协作与Actions.md`。
 
 ## 目录与数据约定
 
