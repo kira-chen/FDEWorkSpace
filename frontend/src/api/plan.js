@@ -2,7 +2,6 @@
 import { reply } from './mockPersist'
 import * as m from './planMock'
 
-export const fetchPlans = (q) => reply(m.listPlans(q))
 export const fetchPlanById = (id) => reply(m.getPlan(id))
 /** 按场景卡片取计划（不存在时自动创建） */
 export const fetchPlan = (sceneId) => reply(m.getPlanByScene(sceneId))

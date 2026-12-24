@@ -8,10 +8,8 @@ const routes = [
   { path: '/candidates/:id', component: () => import('@/views/candidate/CandidateDetail.vue'), meta: { menu: '/candidates' } },
   { path: '/scenes', component: () => import('@/views/scene/SceneList.vue'), meta: { menu: '/scenes' } },
   { path: '/scenes/:id', component: () => import('@/views/scene/SceneDetail.vue'), meta: { menu: '/scenes' } },
-  { path: '/plans', component: () => import('@/views/plan/PlanList.vue'), meta: { menu: '/plans' } },
-  { path: '/plans/:id', component: () => import('@/views/plan/PlanDetail.vue'), meta: { menu: '/plans' } },
-  { path: '/effects', component: () => import('@/views/effect/EffectList.vue'), meta: { menu: '/effects' } },
-  { path: '/effects/:id', component: () => import('@/views/effect/EffectDetail.vue'), meta: { menu: '/effects' } },
+  { path: '/plans/:id', component: () => import('@/views/plan/PlanDetail.vue'), meta: { menu: '/scenes' } },
+  { path: '/effects/:id', component: () => import('@/views/effect/EffectDetail.vue'), meta: { menu: '/scenes' } },
   { path: '/:pathMatch(.*)*', redirect: '/customers' }
 ]
 

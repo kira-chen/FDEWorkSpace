@@ -3,15 +3,15 @@
     <div class="page-head">
       <h2 class="page-title"><BackLink fallback="/candidates" />{{ c.positionName }}<el-tag v-if="c.deleted" type="info" class="ml">已删除</el-tag></h2>
       <div v-if="!c.deleted" class="actions">
-        <template v-if="editing"><el-button v-if="c.status === '候选中'" type="primary" :disabled="!c.canConvert" @click="convert">转为场景卡片</el-button><el-button v-if="c.status === '候选中'" type="danger" @click="abandon">放弃候选</el-button><el-button @click="cancelEdit">取消</el-button><el-button type="primary" @click="saveEdit">保存</el-button></template>
-        <template v-else></template>
+        <template v-if="editing"><el-button @click="cancelEdit">取消</el-button><el-button type="primary" @click="saveEdit">保存</el-button></template>
+        <template v-else><el-button v-if="c.status === '候选中'" type="primary" :disabled="!c.canConvert" @click="convert">转为岗位卡片</el-button><el-button v-if="c.status === '候选中'" type="danger" @click="abandon">放弃候选</el-button><el-button @click="startEdit">编辑</el-button><el-button type="danger" @click="remove">删除</el-button></template>
       </div>
     </div>
     <el-descriptions :column="2" border>
       <el-descriptions-item label="所属客户"><RefLink :value="c.customerRef" base="/customers" /></el-descriptions-item>
       <el-descriptions-item label="状态"><StatusTag :list="CANDIDATE_STATUS" :value="c.status" /></el-descriptions-item>
       <el-descriptions-item label="应用岗位">{{ c.positionName }}</el-descriptions-item>
-      <el-descriptions-item label="关联场景卡片"><RefLink :value="c.sceneRef" base="/scenes" /></el-descriptions-item>
+      <el-descriptions-item label="关联岗位卡片"><RefLink :value="c.sceneRef" base="/scenes" /></el-descriptions-item>
       <el-descriptions-item label="提出时间">{{ c.proposedAt }}</el-descriptions-item>
       <el-descriptions-item label="提出人">
         {{ [c.proposer.name, c.proposer.dept, c.proposer.position].filter(Boolean).join(' / ') }}
@@ -72,7 +72,7 @@ async function load() {
   loading.value = false
 }
 async function convert() {
-  const ok = await ElMessageBox.confirm(`将「${c.value.positionName}」转为场景卡片？`, '转为场景卡片', { confirmButtonText: '确认转化', cancelButtonText: '取消' })
+  const ok = await ElMessageBox.confirm(`将「${c.value.positionName}」转为岗位卡片？`, '转为岗位卡片', { confirmButtonText: '确认转化', cancelButtonText: '取消' })
     .then(() => true).catch(() => false)
   if (!ok) return
   const s = await convertToScene(c.value.id)
@@ -81,7 +81,7 @@ async function convert() {
     await load()
     return
   }
-  ElMessage.success('已生成场景卡片')
+  ElMessage.success('已生成岗位卡片')
   router.push(`/scenes/${s.id}`)
 }
 async function abandon() {
