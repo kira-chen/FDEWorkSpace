@@ -2,13 +2,25 @@
 <template>
   <div v-if="plan">
     <div class="block">
-      <div class="block-head"><span class="block-title">验收标准</span></div>
+      <div class="block-head">
+        <span class="block-title">验收标准</span>
+        <div v-if="!readonly">
+          <template v-if="acceptanceDraft"><el-button size="small" @click="acceptanceDraft = null">取消</el-button><el-button size="small" type="primary" @click="saveAcceptanceDraft">保存</el-button></template>
+          <el-button v-else size="small" :icon="Edit" @click="editAcceptance">编辑</el-button>
+        </div>
+      </div>
       <InlineEditableTable v-if="acceptanceDraft" v-model="acceptanceDraft" :columns="acceptanceCols" rid-prefix="A" />
       <el-table v-else :data="plan.acceptance || []" border size="small"><el-table-column type="index" label="#" width="48" /><el-table-column prop="metric" label="指标" width="180" /><el-table-column prop="target" label="目标值" width="160" /><el-table-column prop="method" label="验证方式" min-width="240" /><template #empty><span class="muted">暂无验收标准</span></template></el-table>
     </div>
 
     <div class="block">
-      <div class="block-head"><span class="block-title">人员配置</span></div>
+      <div class="block-head">
+        <span class="block-title">人员配置</span>
+        <div v-if="!readonly">
+          <template v-if="memberDraft"><el-button size="small" @click="memberDraft = null">取消</el-button><el-button size="small" type="primary" @click="saveMemberDraft">保存</el-button></template>
+          <el-button v-else size="small" :icon="Edit" @click="editMembers">编辑</el-button>
+        </div>
+      </div>
       <InlineEditableTable v-if="memberDraft" v-model="memberDraft" :columns="memberCols" rid-prefix="M" :reserved-rids="usedMemberRids" :min="0" edit-label="修改" />
       <el-table v-else :data="plan.members" border size="small">
         <el-table-column type="index" label="#" width="48" />
@@ -81,9 +93,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Edit } from '@element-plus/icons-vue'
 import InlineEditableTable from '@/components/InlineEditableTable.vue'
 import BindSelect from '@/components/BindSelect.vue'
 import BindText from '@/components/BindText.vue'
@@ -92,7 +104,7 @@ import { TASK_TYPES, TASK_STATUS, MEMBER_SIDES, MEMBER_ROLES } from '@/utils/enu
 import { confirmDelete } from '@/utils/format'
 import { columnMinWidth } from '@/utils/tableColumn'
 
-const props = defineProps({ sceneId: { type: String, required: true }, readonly: Boolean, globalEdit: Boolean })
+const props = defineProps({ sceneId: { type: String, required: true }, readonly: Boolean })
 const plan = ref(null)
 const memberDraft = ref(null)
 const memberTouched = ref(false)
@@ -123,8 +135,7 @@ const taskRules = {
   end: [{ validator: (_, v, cb) => (v && taskForm.value.start && v < taskForm.value.start ? cb(new Error('结束日期不得早于开始日期')) : cb()), trigger: 'change' }]
 }
 
-const load = async () => { plan.value = await fetchPlan(props.sceneId); if (props.globalEdit) { editMembers(); editAcceptance() } }
-watch(() => props.globalEdit, (value) => { if (value && plan.value) { editMembers(); editAcceptance() } if (!value) { memberDraft.value = null; acceptanceDraft.value = null } }, { immediate: true })
+const load = async () => { plan.value = await fetchPlan(props.sceneId) }
 
 function editMembers() {
   memberTouched.value = false
@@ -137,6 +148,11 @@ async function saveMemberDraft() {
   plan.value = await saveMembers(props.sceneId, memberDraft.value)
   memberDraft.value = null
   ElMessage.success('人员配置已保存')
+}
+async function saveAcceptanceDraft() {
+  plan.value = await saveAcceptance(props.sceneId, acceptanceDraft.value)
+  acceptanceDraft.value = null
+  ElMessage.success('验收标准已保存')
 }
 function openTask(row) {
   taskForm.value = row ? JSON.parse(JSON.stringify(row)) : { type: '', name: '', assignee: null, start: '', end: '', status: '未开始' }
@@ -159,11 +175,6 @@ async function move(i, d) {
   const list = visibleTasks.value
   plan.value = await swapTasks(props.sceneId, list[i].rid, list[i + d].rid)
 }
-async function saveAll() {
-  if (memberDraft.value) await saveMemberDraft()
-  if (acceptanceDraft.value) { plan.value = await saveAcceptance(props.sceneId, acceptanceDraft.value); acceptanceDraft.value = null }
-}
-defineExpose({ saveAll })
 onMounted(load)
 </script>
 

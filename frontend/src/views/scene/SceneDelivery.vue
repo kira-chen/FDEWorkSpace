@@ -1,15 +1,25 @@
-<!-- 交付包：顶部横向 Tab 导航（基本信息 + 8 个板块），下方单内容区，每个板块独立编辑 / 保存 -->
+<!-- 交付包：section=basic 时仅渲染基本信息；section=design 时渲染业务流程~定制化开发共 5 个板块，各自独立编辑 / 保存 -->
 <template>
   <div class="delivery">
     <el-tabs v-model="activeTab" class="delivery-tabs">
       <el-tab-pane v-if="section === 'basic'" label="基本信息" name="basic">
         <section class="sec">
+          <div class="sec-head">
+            <div></div>
+            <div v-if="!readonly">
+              <template v-if="basicDraft">
+                <el-button size="small" @click="basicDraft = null">取消</el-button>
+                <el-button size="small" type="primary" @click="saveBasic">保存</el-button>
+              </template>
+              <el-button v-else size="small" :icon="Edit" @click="editBasic">编辑</el-button>
+            </div>
+          </div>
           <el-descriptions :column="2" border>
               <el-descriptions-item label="所属客户"><RefLink :value="scene.customerRef" base="/customers" /></el-descriptions-item>
               <el-descriptions-item label="来源候选岗位"><RefLink :value="scene.candidateRef" base="/candidates" /></el-descriptions-item>
               <el-descriptions-item label="应用岗位">{{ orDash(scene.positionName) }}</el-descriptions-item>
               <el-descriptions-item label="更新时间">{{ fmtTime(scene.updatedAt) }}</el-descriptions-item>
-              <el-descriptions-item label="备注" :span="2"><el-input v-if="globalEdit" v-model="basicDraft.remark" type="textarea" :autosize="{ minRows: 3 }" /><span v-else class="pre">{{ orDash(scene.remark) }}</span></el-descriptions-item>
+              <el-descriptions-item label="备注" :span="2"><el-input v-if="basicDraft" v-model="basicDraft.remark" type="textarea" :autosize="{ minRows: 3 }" /><span v-else class="pre">{{ orDash(scene.remark) }}</span></el-descriptions-item>
               <el-descriptions-item label="针对痛点" :span="2"><SmartText :value="orDash(scene.painPoint)" /></el-descriptions-item>
               <el-descriptions-item label="预期目标" :span="2">
                 <UnconfirmedTag :value="scene.goal" /><SmartText :value="orDash(scene.goal)" />
@@ -30,7 +40,7 @@
             <div>
               <span v-if="s.hint" class="muted hint">{{ s.hint }}</span>
             </div>
-            <div v-if="!readonly && !globalEdit">
+            <div v-if="!readonly">
               <template v-if="drafts[s.key]">
                 <el-button size="small" @click="delete drafts[s.key]">取消</el-button>
                 <el-button size="small" type="primary" @click="save(s)">保存</el-button>
@@ -123,7 +133,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Edit, Right, Plus } from '@element-plus/icons-vue'
@@ -139,14 +149,14 @@ import { EXECUTORS } from '@/utils/enums'
 import { fmtTime, orDash } from '@/utils/format'
 import { SECTIONS, FLOW_ITEM_FIELDS } from './deliverySections'
 
-const props = defineProps({ scene: { type: Object, required: true }, readonly: Boolean, globalEdit: Boolean, section: { type: String, default: 'all' }, initialTab: { type: String, default: 'basic' } })
+const props = defineProps({ scene: { type: Object, required: true }, readonly: Boolean, section: { type: String, default: 'all' }, initialTab: { type: String, default: 'basic' } })
 const emit = defineEmits(['updated'])
 const router = useRouter()
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null))
 const drafts = reactive({}) // 板块 key → 编辑中的副本
-const basicDraft = reactive({ remark: '' })
+const basicDraft = ref(null)
 const activeTab = ref(props.initialTab)
-const visibleSections = SECTIONS.filter((item) => props.section !== 'development' || ['flow', 'skills', 'knowledge', 'connectors', 'customDev'].includes(item.key))
+const visibleSections = props.section === 'design' ? SECTIONS : []
 const optionsOf = (src) => (props.scene[src] || []).map((r) => ({ rid: r.rid, label: r[BIND_SOURCES[src]] || '未命名' }))
 const withOptions = (cols) => cols.map((c) => (c.type === 'bind' ? { ...c, options: optionsOf(c.source) } : c))
 // 本卡片中出现过的同前缀 rid（含仍被绑定引用的已删行），新行不复用
@@ -161,19 +171,13 @@ async function save(s) {
   ElMessage.success(`「${s.title}」已保存`)
   emit('updated')
 }
-watch(() => props.globalEdit, (value) => {
-  if (value) { SECTIONS.forEach((section) => edit(section)); basicDraft.remark = props.scene.remark || '' }
-  else { Object.keys(drafts).forEach((key) => delete drafts[key]); basicDraft.remark = props.scene.remark || '' }
-}, { immediate: true })
-async function saveAll() {
-  await updateScene(props.scene.id, { remark: basicDraft.remark })
-  for (const section of SECTIONS) {
-    if (drafts[section.key]) await updateScene(props.scene.id, drafts[section.key])
-  }
-  Object.keys(drafts).forEach((key) => delete drafts[key])
+function editBasic() { basicDraft.value = { remark: props.scene.remark || '' } }
+async function saveBasic() {
+  await updateScene(props.scene.id, { remark: basicDraft.value.remark })
+  basicDraft.value = null
+  ElMessage.success('基本信息已保存')
   emit('updated')
 }
-defineExpose({ saveAll })
 function addFlow(sectionKey) {
   const list = drafts[sectionKey].flowList
   const rids = list.map((f) => f.rid).concat(reserved('FL'))

@@ -1,5 +1,5 @@
 // 成效分析工作区与评测任务。一个项目计划对应一个工作区，工作区下可有多个 Skill / 关键流程任务。
-import { clone, byUpdatedDesc, now } from './mockPersist'
+import { clone, now } from './mockPersist'
 import { sceneTable, sceneRef } from './sceneMock'
 import { customerRef } from './customerMock'
 import { planTable, getPlanByScene } from './planMock'
@@ -42,11 +42,6 @@ function workspaceSummary(workspace) {
 export function getWorkspaceByScene(sceneId) {
   const plan = getPlanByScene(sceneId)
   return ensureWorkspace(plan.id)
-}
-
-export function listEvaluations() {
-  sceneTable.all().forEach((scene) => getWorkspaceByScene(scene.id))
-  return workspaceTable.alive().map(workspaceSummary).sort(byUpdatedDesc)
 }
 
 export function getEvaluation(id) {

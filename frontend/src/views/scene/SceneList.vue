@@ -1,6 +1,6 @@
 <template>
   <div class="page-card list-page">
-    <div class="page-head"><h2 class="page-title">场景卡片</h2></div>
+    <div class="page-head"><h2 class="page-title">岗位卡片</h2></div>
     <ListToolbar>
       <el-input v-model="q.keyword" placeholder="搜索应用岗位" clearable class="lt-search" :prefix-icon="Search" @input="search" />
       <el-select v-model="q.customerId" placeholder="全部客户" clearable filterable class="lt-filter" @change="onCustomer"><el-option v-for="o in customers" :key="o.value" v-bind="o" /></el-select>
@@ -10,14 +10,14 @@
         <div class="scene-card-head"><div><h3>{{ row.positionName }}</h3><p>{{ row.customerRef?.name || '—' }}</p></div><span class="scene-meta">{{ row.skillCount }} 个 Skill</span></div>
         <div class="scene-links">
           <button class="scene-link" @click="router.push({ path: `/scenes/${row.id}`, query: { tab: 'basic' } })">基本信息</button>
-          <button class="scene-link" @click="router.push({ path: `/scenes/${row.id}`, query: { tab: 'development' } })">场景开发</button>
+          <button class="scene-link" @click="router.push({ path: `/scenes/${row.id}`, query: { tab: 'design' } })">场景设计</button>
           <button class="scene-link" @click="openProject(row)">项目管理</button>
           <button class="scene-link" @click="openEffect(row)">效果评测</button>
           <button class="scene-link disabled" disabled>业务价值</button>
         </div>
-        <div class="scene-card-foot"><span>更新于 {{ fmtTime(row.updatedAt) }}</span><span class="scene-actions"><button @click="router.push(`/scenes/${row.id}`)">查看</button><button @click="router.push({ path: `/scenes/${row.id}`, query: { mode: 'edit' } })">编辑</button><button class="danger" @click="remove(row)">删除</button></span></div>
+        <div class="scene-card-foot"><span>更新于 {{ fmtTime(row.updatedAt) }}</span><span class="scene-actions"><button class="danger" @click="remove(row)">删除</button></span></div>
       </article>
-      <el-empty v-if="!loading && !pageRows.length" description="暂无场景卡片，请从候选岗位转化创建" />
+      <el-empty v-if="!loading && !pageRows.length" description="暂无岗位卡片，请从候选岗位转化创建" />
     </div>
     <ListPagination v-model:page="page" :total="rows.length" :page-size="pageSize" />
   </div>

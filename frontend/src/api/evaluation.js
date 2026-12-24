@@ -2,7 +2,6 @@
 import { reply } from './mockPersist'
 import * as m from './evaluationMock'
 
-export const fetchEvaluations = () => reply(m.listEvaluations())
 export const fetchEvaluation = (id) => reply(m.getEvaluation(id))
 export const fetchEvaluationByScene = (sceneId) => reply(m.getEvaluationByScene(sceneId))
 export const createEvaluationTask = (workspaceId, targetType, targetRid) => reply(m.createTask(workspaceId, targetType, targetRid))

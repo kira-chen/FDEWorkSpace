@@ -1,7 +1,7 @@
 <template>
   <div v-if="workspace">
-    <div class="page-card"><div class="page-head"><h2 class="page-title"><BackLink fallback="/effects" />{{ workspace.sceneRef?.name || '岗位评测工作区' }}</h2><div v-if="editing" class="actions"><el-button @click="cancelEdit">取消</el-button><el-button type="primary" @click="saveEdit">保存</el-button></div></div><el-descriptions :column="2" border><el-descriptions-item label="应用岗位"><RefLink :value="workspace.sceneRef" base="/scenes" /></el-descriptions-item><el-descriptions-item label="所属客户"><RefLink :value="workspace.customerRef" base="/customers" /></el-descriptions-item><el-descriptions-item label="评测任务数">{{ workspace.taskCount }}</el-descriptions-item></el-descriptions></div>
     <div class="page-card">
+      <div class="page-head"><h2 class="page-title"><BackLink fallback="/scenes" />{{ workspace.sceneRef?.name || '效果评测' }} - 效果评测</h2></div>
       <div class="block-head"><div><div class="block-title">评测任务</div><div class="section-hint">每个 Skill 或关键流程对应一个评测任务，测试集和测试结果在任务抽屉中管理</div></div></div>
       <div v-for="group in workspace.targets" :key="group.type" class="task-section">
         <div class="task-section-head"><div class="block-title">{{ group.label }}</div><span class="section-hint">{{ group.rows.length }} 个目标</span></div>
@@ -28,14 +28,12 @@ import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Upload } from '@element-plus/icons-vue'
 import EditableTable from '@/components/EditableTable.vue'
-import RefLink from '@/components/RefLink.vue'
 import BackLink from '@/components/BackLink.vue'
 import { fetchEvaluation, fetchEvaluationTask, saveCases, createTestSet, deleteTestSet, runRound, judgeItem, roundAccuracy, roundJudgedCount } from '@/api/evaluation'
 import { JUDGEMENTS } from '@/utils/enums'
 import { parseTestCaseExcel } from '@/utils/excelImport'
 import { fmtTime } from '@/utils/format'
 const route = useRoute(); const workspace = ref(null); const selectedTask = ref(null); const loading = ref(true); const caseVisible = ref(false); const resultVisible = ref(false); const roundVisible = ref(false); const selectedSetId = ref(''); const caseDraft = ref(null); const caseTouched = ref(false); const running = ref(false); const progress = ref({ done: 0, total: 0 }); const activeRound = ref(null)
-const editing = ref(route.query.mode === 'edit')
 const caseCols = [{ key: 'input', label: '输入', type: 'textarea', required: true }, { key: 'expected', label: '标准答案', type: 'textarea', required: true }]
 const activeSet = computed(() => selectedTask.value?.testSets?.find((set) => set.id === selectedSetId.value) || selectedTask.value?.testSets?.[0]); const roundRows = computed(() => (selectedTask.value?.testSets || []).flatMap((set) => (set.rounds || []).map((round, index) => ({ ...round, index: index + 1, setName: set.name }))).reverse()); const fmtAccuracy = (v) => (v === null || v === undefined ? '—' : `${Math.round(v * 100)}%`); const taskFor = (type, rid) => workspace.value.tasks.find((row) => row.targetType === type && row.targetRid === rid)
 async function load() { workspace.value = await fetchEvaluation(route.params.id); if (workspace.value.tasks.length) await selectTask(workspace.value.tasks[0].id); loading.value = false }
@@ -49,9 +47,6 @@ async function onImport(file) { if (!file?.raw) return ElMessage.error('未读�
 async function execute() { running.value = true; progress.value = { done: 0, total: activeSet.value.cases.length }; try { selectedTask.value = await runRound(selectedTask.value.id, (done, total) => { progress.value = { done, total } }, selectedSetId.value); resultVisible.value = true; ElMessage.success('执行完成') } finally { running.value = false } }
 function openRound(row) { activeRound.value = row; roundVisible.value = true }; async function judge(row, value) { selectedTask.value = await judgeItem(selectedTask.value.id, activeRound.value.id, row.rid, value, row.note); activeRound.value = selectedTask.value.testSets.flatMap((set) => set.rounds || []).find((round) => round.id === activeRound.value.id) }
 onMounted(load)
-function startEdit() { editing.value = true }
-function cancelEdit() { editing.value = false }
-function saveEdit() { editing.value = false; ElMessage.success('已保存当前评测内容') }
 </script>
 <style scoped>
 .block-head,.drawer-toolbar,.drawer-subhead,.drawer-footer { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }.block-head { justify-content:space-between; margin-bottom:var(--sp-3); }.block-title { font-weight:600; font-size:15px; }.section-hint,.action-hint { color:var(--c-text-muted); font-size:var(--fs-sm); margin-top:4px; }.task-section { margin-top:20px; }.task-section + .task-section { border-top:1px solid var(--border-base); padding-top:20px; }.task-section-head { display:flex; align-items:center; gap:12px; margin-bottom:10px; }.drawer-toolbar { justify-content:flex-start; margin-bottom:18px; }.set-select { width:280px; }.drawer-subhead { justify-content:space-between; margin-bottom:12px; font-weight:600; }.tools { display:flex; align-items:center; gap:8px; }.drawer-footer { margin-top:16px; justify-content:flex-end; }.round-summary { margin-bottom:var(--sp-3); font-size:13px; }

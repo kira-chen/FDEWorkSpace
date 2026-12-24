@@ -1,5 +1,5 @@
 // 项目计划：与场景卡片 1:1，新建卡片时自动创建
-import { createTable, clone, byUpdatedDesc } from './mockPersist'
+import { createTable, clone } from './mockPersist'
 import { sceneTable, sceneRef } from './sceneMock'
 import { customerRef } from './customerMock'
 import { ensureWorkspace } from './evaluationStore'
@@ -34,27 +34,6 @@ export function createPlanForScene(sceneId) {
 }
 export function getPlanByScene(sceneId) {
   return planTable.alive().find((p) => p.sceneId === sceneId) || createPlanForScene(sceneId)
-}
-/** 项目计划列表：每张有效场景卡片一行（筛选：场景卡片名称关键字、客户） */
-export function listPlans({ keyword = '', customerId = '' } = {}) {
-  return sceneTable
-    .alive()
-    .filter((s) => (!keyword || sceneRef(s.id)?.name.includes(keyword)) && (!customerId || s.customerId === customerId))
-    .map((s) => {
-      const p = getPlanByScene(s.id)
-      const ends = p.tasks.map((t) => t.end).filter(Boolean).sort()
-      return {
-        ...p,
-        sceneRef: sceneRef(s.id),
-        customerRef: customerRef(s.customerId),
-        memberCount: p.members.length,
-        taskCount: p.tasks.length,
-        doingCount: p.tasks.filter((t) => t.status === '进行中').length,
-        doneCount: p.tasks.filter((t) => t.status === '已完成').length,
-        latestEnd: ends[ends.length - 1] || ''
-      }
-    })
-    .sort(byUpdatedDesc)
 }
 /** 项目计划详情：带场景卡片与客户显示名；场景卡片已删除时页面只读 */
 export function getPlan(id) {

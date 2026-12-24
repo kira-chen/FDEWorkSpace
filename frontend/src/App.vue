@@ -8,10 +8,8 @@
       <div class="app-nav-title">工作台</div>
       <el-menu :default-active="active" router>
         <el-menu-item index="/customers"><el-icon><OfficeBuilding /></el-icon>客户</el-menu-item>
-        <el-menu-item index="/candidates"><el-icon><Collection /></el-icon>场景候选池</el-menu-item>
-        <el-menu-item index="/scenes"><el-icon><Tickets /></el-icon>场景卡片</el-menu-item>
-        <el-menu-item index="/plans"><el-icon><Calendar /></el-icon>项目管理</el-menu-item>
-        <el-menu-item index="/effects"><el-icon><DataAnalysis /></el-icon>成效分析</el-menu-item>
+        <el-menu-item index="/candidates"><el-icon><Collection /></el-icon>岗位候选池</el-menu-item>
+        <el-menu-item index="/scenes"><el-icon><Tickets /></el-icon>岗位卡片</el-menu-item>
       </el-menu>
       <div class="app-aside-foot">本地原型 · 数据保存在当前浏览器</div>
     </el-aside>
@@ -24,7 +22,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { OfficeBuilding, Collection, Tickets, Calendar, DataAnalysis } from '@element-plus/icons-vue'
+import { OfficeBuilding, Collection, Tickets } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const active = computed(() => route.meta.menu || route.path)

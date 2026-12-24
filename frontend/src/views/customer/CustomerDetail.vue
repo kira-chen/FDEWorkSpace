@@ -5,7 +5,7 @@
         <h2 class="page-title"><BackLink fallback="/customers" />{{ c.fullName }}<el-tag v-if="c.deleted" type="info" class="ml">已删除</el-tag></h2>
         <div v-if="!c.deleted" class="actions">
           <template v-if="editing"><el-button @click="cancelEdit">取消</el-button><el-button type="primary" @click="saveEdit">保存</el-button></template>
-          <template v-else></template>
+          <template v-else><el-button @click="startEdit">编辑</el-button><el-button type="danger" @click="remove">删除</el-button></template>
         </div>
       </div>
       <el-descriptions :column="2" border>
