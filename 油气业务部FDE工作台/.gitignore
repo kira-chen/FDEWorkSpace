@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env*
+coverage/
+参考工程/FDEWorkSpace/
+参考工程/iWorker-Console/
